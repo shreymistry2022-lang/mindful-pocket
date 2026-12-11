@@ -61,6 +61,38 @@ button {
 }
 
 /* Subtle Ambient Pastel Glow */
+.demo-banner {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 10px 18px;
+  padding: 9px 16px;
+  background: var(--ink);
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.demo-cta {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: var(--primary);
+  color: #ffffff;
+  text-decoration: none;
+  font-weight: 700;
+  font-size: 12.5px;
+}
+
+.demo-cta:hover {
+  filter: brightness(1.08);
+}
+
 .ambient-glow {
   position: fixed;
   inset: -120px 0 auto 0;

@@ -120,12 +120,61 @@
     return init;
   }
 
-  function saveState() {
+  const DEMO_MAX = 15;
+  const DEMO_KEY = "mindful_pocket_demo_left";
+
+  function getDemoLeft() {
     try {
+      const raw = localStorage.getItem(DEMO_KEY);
+      if (raw !== null) return Math.max(0, parseInt(raw, 10) || 0);
+    } catch {
+      // ignore
+    }
+    return DEMO_MAX;
+  }
+
+  function updateDemoBanner() {
+    const txt = document.getElementById("demo-banner-text");
+    if (!txt) return;
+    const left = getDemoLeft();
+    txt.innerHTML =
+      left > 0
+        ? `Live demo — <strong>${left}</strong> of ${DEMO_MAX} free changes left`
+        : `Live demo — <strong>0</strong> free changes left`;
+  }
+
+  function openDemoLimitModal() {
+    const etsyHref = document.getElementById("demo-etsy-link")?.getAttribute("href") || "https://www.etsy.com";
+    openModal(
+      "Demo limit reached",
+      `
+      <p style="margin-top:0">You've used all <strong>${DEMO_MAX} free changes</strong> in this live demo.</p>
+      <p class="muted">Get the full version on Etsy for unlimited changes, blank fresh start, offline desktop HTML, mobile installable app, and JSON backups.</p>
+      <div class="modal-footer">
+        <button type="button" class="btn" id="dl-close">Keep browsing</button>
+        <a class="btn btn-primary" style="text-decoration:none" href="${esc(etsyHref)}" target="_blank" rel="noopener noreferrer">Get the full app on Etsy →</a>
+      </div>
+      `,
+      (body) => {
+        body.querySelector("#dl-close").addEventListener("click", closeModal);
+      }
+    );
+  }
+
+  function saveState() {
+    const left = getDemoLeft();
+    if (left <= 0) {
+      state = loadState();
+      openDemoLimitModal();
+      return;
+    }
+    try {
+      localStorage.setItem(DEMO_KEY, String(left - 1));
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
     } catch {
       // ignore storage access errors
     }
+    updateDemoBanner();
   }
 
   function ensureMonth(y, m) {
@@ -2363,31 +2412,28 @@
       </div>
 
       <div class="card">
-        <div class="card-head"><h3 class="section-title">Your data</h3></div>
-        <div style="display:flex;flex-wrap:wrap;gap:10px">
+        <div class="card-head">
+          <h3 class="section-title">Your data</h3>
+          <span class="chip in-progress">Full version only</span>
+        </div>
+        <p class="muted" style="margin-top:0">Backups, restore, and blank fresh-start reset are unlocked in the full Etsy version.</p>
+        <div style="display:flex;flex-wrap:wrap;gap:10px;opacity:0.65">
           <button class="btn" id="btn-export" type="button">Download a backup (JSON)</button>
-          <label class="btn" style="cursor:pointer">
-            Restore from a backup
-            <input type="file" id="inp-import" accept=".json" style="display:none" />
-          </label>
-          <button class="btn" id="btn-demo" type="button">Load demo data</button>
+          <button class="btn" id="btn-import-lock" type="button">Restore from a backup</button>
           <button class="btn btn-danger" id="btn-reset" type="button">Erase everything &amp; start fresh</button>
         </div>
       </div>
 
       <div class="card">
-        <div class="card-head"><h3 class="section-title">Yearly archive</h3></div>
-        <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px">
-          <input type="text" id="arc-label" placeholder="e.g. 2026 Snapshot" style="max-width:260px" />
+        <div class="card-head">
+          <h3 class="section-title">Yearly archive</h3>
+          <span class="chip in-progress">Full version only</span>
+        </div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px;opacity:0.65">
+          <input type="text" id="arc-label" placeholder="e.g. 2026 Snapshot" style="max-width:260px" disabled />
           <button class="btn btn-primary" id="btn-archive" type="button">Archive &amp; start fresh</button>
         </div>
-        ${
-          state.archives.length
-            ? state.archives
-                .map((a) => `<div class="list-row" style="margin-bottom:6px"><strong>${esc(a.label)}</strong><span class="muted">${a.createdAt}</span></div>`)
-                .join("")
-            : `<p class="muted">No archived years yet.</p>`
-        }
+        <p class="muted">No archived years yet.</p>
       </div>
     `;
 
@@ -2416,6 +2462,10 @@
       applyTheme();
       renderView();
     });
+    ["#btn-export", "#btn-import-lock", "#btn-reset", "#btn-archive"].forEach((sel) => {
+      root.querySelector(sel)?.addEventListener("click", openDemoLimitModal);
+    });
+    return;
     root.querySelector("#btn-export").addEventListener("click", () => {
       const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
       const a = document.createElement("a");
@@ -2611,6 +2661,7 @@
   });
 
   applyTheme();
+  updateDemoBanner();
   updateNavHighlight();
   renderView();
 })();
