@@ -93,6 +93,17 @@
     });
   }
 
+  const STORAGE_OK = (() => {
+    try {
+      const k = "__mp_test__";
+      localStorage.setItem(k, "1");
+      localStorage.removeItem(k);
+      return true;
+    } catch {
+      return false;
+    }
+  })();
+
   function loadState() {
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
@@ -765,6 +776,15 @@
           <button class="btn btn-primary" id="today-track-btn" type="button">+ Track spending</button>
         </div>
       </div>
+
+      ${
+        !STORAGE_OK
+          ? `<div class="stat-card amber" style="margin-bottom:18px">
+              <strong>Temporary session — saving is blocked by this viewer.</strong>
+              <div class="muted" style="margin-top:3px">Open this app via your web link or desktop browser so your data saves automatically, or use <strong>Settings → Download a backup (JSON)</strong> before closing.</div>
+            </div>`
+          : ""
+      }
 
       <div class="bento-hero">
         <div class="hero-card">
