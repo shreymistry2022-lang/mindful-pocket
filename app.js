@@ -144,7 +144,7 @@
   }
 
   function openDemoLimitModal() {
-    const etsyHref = document.getElementById("demo-etsy-link")?.getAttribute("href") || "https://www.etsy.com";
+    const etsyHref = document.getElementById("demo-etsy-link")?.getAttribute("href") || "https://www.etsy.com/ca/listing/4639171124/adhd-budget-planner-app-browser-based";
     openModal(
       "Demo limit reached",
       `
