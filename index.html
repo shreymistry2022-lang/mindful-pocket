@@ -53,6 +53,10 @@
         <span class="cmd-kbd">⌘K</span>
       </button>
 
+      <button class="tour-trigger" id="tour-open-btn" type="button" title="Six short stops that show where everything lives">
+        <span>✨ Take a two-minute tour</span>
+      </button>
+
       <nav class="nav-list" id="main-nav">
         <button class="nav-item" data-view="setup" type="button">
           <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
@@ -111,6 +115,23 @@
 
   <!-- Floating Tooltip for Charts -->
   <div class="chart-tooltip" id="chart-tooltip" role="tooltip"></div>
+
+  <!-- Interactive 6-Stop Guided Tour -->
+  <div class="tour-card" id="tour-card" role="dialog" aria-live="polite" aria-label="Two-minute tour" hidden>
+    <div class="tour-head">
+      <span class="tour-kicker" id="tour-kicker">Take a two-minute tour · Stop 1 of 6</span>
+      <button class="text-btn" id="tour-close" type="button">Skip</button>
+    </div>
+    <h3 class="tour-title" id="tour-title"></h3>
+    <p class="tour-body" id="tour-body"></p>
+    <div class="tour-foot">
+      <div class="tour-dots" id="tour-dots"></div>
+      <div style="display:flex;gap:8px">
+        <button class="btn btn-sm" id="tour-prev" type="button">Back</button>
+        <button class="btn btn-sm btn-primary" id="tour-next" type="button">Next stop →</button>
+      </div>
+    </div>
+  </div>
 
   <!-- Quick Command Palette (Ctrl+K / Cmd+K) -->
   <div class="modal-backdrop" id="cmd-backdrop" aria-hidden="true">

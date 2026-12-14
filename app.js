@@ -2264,6 +2264,15 @@
           <h1 class="page-title">Getting started</h1>
           <p class="page-sub">Set your currency, starting cushion, and rollover preference.</p>
         </div>
+        <button class="btn btn-primary" id="setup-tour-btn" type="button">✨ Take a two-minute tour</button>
+      </div>
+
+      <div class="stat-card calm" style="margin-bottom:18px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px">
+        <div>
+          <strong>Take a two-minute tour</strong>
+          <div class="muted">Six short stops that show where everything lives.</div>
+        </div>
+        <button class="btn btn-sm btn-primary" id="setup-tour-btn-2" type="button">Start tour →</button>
       </div>
 
       <div class="card">
@@ -2302,6 +2311,8 @@
       </div>
     `;
 
+    root.querySelector("#setup-tour-btn")?.addEventListener("click", () => startTour(0));
+    root.querySelector("#setup-tour-btn-2")?.addEventListener("click", () => startTour(0));
     root.querySelector("#setup-currency").addEventListener("change", (e) => {
       state.settings.currency = e.target.value;
       saveState();
@@ -2512,6 +2523,7 @@
   function renderCommandResults(q) {
     const query = q.trim().toLowerCase();
     const items = [
+      { label: "✨ Take a two-minute tour (6 stops)", hint: "Guide", act: () => startTour(0) },
       { label: "+ Track spending", hint: "Action", act: () => openTrackModal() },
       { label: "+ 24h Impulse Pause", hint: "Action", act: () => openImpulseModal() },
       { label: "Toggle Night mode", hint: "Theme", act: () => { state.settings.nightMode = !state.settings.nightMode; saveState(); applyTheme(); renderView(); } },
@@ -2566,6 +2578,69 @@
     });
   }
 
+  /* -------------------- Interactive 6-Stop Guided Tour -------------------- */
+  const TOUR_STOPS = [
+    {
+      view: "today",
+      title: "1. Today — Your Safe-to-Spend Anchor",
+      body: "Start here each day. See one clear Safe to Spend number, park tempting buys in the 24-Hour Impulse Pause, and check upcoming bills."
+    },
+    {
+      view: "envelopes",
+      title: "2. Envelopes — Simple Monthly Jars",
+      body: "Give each category a monthly budget and use Quick Add to log a spend or income in 3 seconds—also includes Yearly review & Transaction log."
+    },
+    {
+      view: "calendar",
+      title: "3. Calendar — Bills & Paydays",
+      body: "Tap any date to add repeating paydays (green) or bills (pink). Paydays count right away; bills wait until they're due."
+    },
+    {
+      view: "home",
+      title: "4. Home — Visual Monthly Charts",
+      body: "See Budget vs. Actuals bars and your Spending Donut chart at a glance—no spreadsheet formulas needed."
+    },
+    {
+      view: "savings",
+      title: "5. Savings, Debt & Goals",
+      body: "Track sinking funds with automatic monthly pace estimates, prioritize debt payoff (Avalanche or Snowball), and tap Goal badges to update progress."
+    },
+    {
+      view: "settings",
+      title: "6. Settings & Quick Search (⌘K)",
+      body: "Pick from 5 pastel themes, toggle Night mode, press Ctrl+K / ⌘K to jump anywhere, or click Erase everything & start fresh when you're ready!"
+    }
+  ];
+
+  let tourIdx = 0;
+
+  function renderTourStep() {
+    const card = document.getElementById("tour-card");
+    const stop = TOUR_STOPS[tourIdx];
+    if (!card || !stop) return;
+    navigate(stop.view);
+    document.getElementById("tour-kicker").textContent = `Take a two-minute tour · Stop ${tourIdx + 1} of ${TOUR_STOPS.length}`;
+    document.getElementById("tour-title").textContent = stop.title;
+    document.getElementById("tour-body").textContent = stop.body;
+    document.getElementById("tour-dots").innerHTML = TOUR_STOPS.map(
+      (_, i) => `<span class="tour-dot ${i === tourIdx ? "active" : ""}"></span>`
+    ).join("");
+    document.getElementById("tour-prev").style.display = tourIdx === 0 ? "none" : "inline-flex";
+    document.getElementById("tour-next").textContent =
+      tourIdx === TOUR_STOPS.length - 1 ? "Finish tour ✓" : "Next stop →";
+    card.hidden = false;
+  }
+
+  function startTour(idx = 0) {
+    tourIdx = idx;
+    renderTourStep();
+  }
+
+  function closeTour() {
+    const card = document.getElementById("tour-card");
+    if (card) card.hidden = true;
+  }
+
   /* -------------------- Bootstrap -------------------- */
   document.querySelectorAll("#main-nav > .nav-item, .nav-group > .nav-item").forEach((btn) => {
     btn.addEventListener("click", () => {
@@ -2600,6 +2675,16 @@
   });
   document.getElementById("cmd-input").addEventListener("input", (e) => renderCommandResults(e.target.value));
 
+  document.getElementById("tour-open-btn")?.addEventListener("click", () => startTour(0));
+  document.getElementById("tour-close")?.addEventListener("click", closeTour);
+  document.getElementById("tour-prev")?.addEventListener("click", () => {
+    if (tourIdx > 0) { tourIdx--; renderTourStep(); }
+  });
+  document.getElementById("tour-next")?.addEventListener("click", () => {
+    if (tourIdx < TOUR_STOPS.length - 1) { tourIdx++; renderTourStep(); }
+    else closeTour();
+  });
+
   document.addEventListener("keydown", (e) => {
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
       e.preventDefault();
@@ -2607,6 +2692,7 @@
     } else if (e.key === "Escape") {
       closeCommandPalette();
       closeModal();
+      closeTour();
     }
   });
 
