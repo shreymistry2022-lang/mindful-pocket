@@ -186,6 +186,26 @@ button {
   opacity: 0.8;
 }
 
+.tour-trigger {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border: 1px dashed var(--primary);
+  background: var(--surface-alt);
+  color: var(--primary-strong);
+  border-radius: var(--radius-sm);
+  padding: 7px 10px;
+  font-size: 12.5px;
+  font-weight: 700;
+}
+
+.tour-trigger:hover {
+  background: var(--surface);
+  border-style: solid;
+}
+
 .nav-list {
   display: flex;
   flex-direction: column;
@@ -1230,6 +1250,78 @@ textarea.notes-box {
   transform: translateY(0);
 }
 
+/* ---------- 2-Minute Guided Tour Card ---------- */
+.tour-card {
+  position: fixed;
+  right: 24px;
+  bottom: 24px;
+  width: min(390px, calc(100vw - 28px));
+  background: var(--surface);
+  border: 2px solid var(--primary-strong);
+  border-radius: var(--radius-lg);
+  padding: 18px 20px;
+  box-shadow: 0 18px 46px rgba(22, 43, 36, 0.22);
+  z-index: 95;
+  animation: fadeSlide 0.2s ease;
+}
+
+.tour-card[hidden] {
+  display: none;
+}
+
+.tour-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.tour-kicker {
+  font-size: 11.5px;
+  font-weight: 800;
+  color: var(--primary-strong);
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.tour-title {
+  font-family: var(--font-display);
+  font-size: 19px;
+  margin: 0 0 6px;
+}
+
+.tour-body {
+  margin: 0 0 14px;
+  font-size: 13.5px;
+  color: var(--ink-soft);
+}
+
+.tour-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.tour-dots {
+  display: flex;
+  gap: 5px;
+}
+
+.tour-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--line);
+}
+
+.tour-dot.active {
+  background: var(--primary-strong);
+  width: 18px;
+  border-radius: 999px;
+}
+
 .modal-backdrop {
   position: fixed;
   inset: 0;
@@ -1365,6 +1457,10 @@ textarea.notes-box {
         <span class="cmd-kbd">⌘K</span>
       </button>
 
+      <button class="tour-trigger" id="tour-open-btn" type="button" title="Six short stops that show where everything lives">
+        <span>✨ Take a two-minute tour</span>
+      </button>
+
       <nav class="nav-list" id="main-nav">
         <button class="nav-item" data-view="setup" type="button">
           <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
@@ -1423,6 +1519,23 @@ textarea.notes-box {
 
   <!-- Floating Tooltip for Charts -->
   <div class="chart-tooltip" id="chart-tooltip" role="tooltip"></div>
+
+  <!-- Interactive 6-Stop Guided Tour -->
+  <div class="tour-card" id="tour-card" role="dialog" aria-live="polite" aria-label="Two-minute tour" hidden>
+    <div class="tour-head">
+      <span class="tour-kicker" id="tour-kicker">Take a two-minute tour · Stop 1 of 6</span>
+      <button class="text-btn" id="tour-close" type="button">Skip</button>
+    </div>
+    <h3 class="tour-title" id="tour-title"></h3>
+    <p class="tour-body" id="tour-body"></p>
+    <div class="tour-foot">
+      <div class="tour-dots" id="tour-dots"></div>
+      <div style="display:flex;gap:8px">
+        <button class="btn btn-sm" id="tour-prev" type="button">Back</button>
+        <button class="btn btn-sm btn-primary" id="tour-next" type="button">Next stop →</button>
+      </div>
+    </div>
+  </div>
 
   <!-- Quick Command Palette (Ctrl+K / Cmd+K) -->
   <div class="modal-backdrop" id="cmd-backdrop" aria-hidden="true">
@@ -4165,6 +4278,15 @@ window.createBlankState = function (preserveSettings = {}) {
           <h1 class="page-title">Getting started</h1>
           <p class="page-sub">Set your currency, starting cushion, and rollover preference.</p>
         </div>
+        <button class="btn btn-primary" id="setup-tour-btn" type="button">✨ Take a two-minute tour</button>
+      </div>
+
+      <div class="stat-card calm" style="margin-bottom:18px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px">
+        <div>
+          <strong>Take a two-minute tour</strong>
+          <div class="muted">Six short stops that show where everything lives.</div>
+        </div>
+        <button class="btn btn-sm btn-primary" id="setup-tour-btn-2" type="button">Start tour →</button>
       </div>
 
       <div class="card">
@@ -4203,6 +4325,8 @@ window.createBlankState = function (preserveSettings = {}) {
       </div>
     `;
 
+    root.querySelector("#setup-tour-btn")?.addEventListener("click", () => startTour(0));
+    root.querySelector("#setup-tour-btn-2")?.addEventListener("click", () => startTour(0));
     root.querySelector("#setup-currency").addEventListener("change", (e) => {
       state.settings.currency = e.target.value;
       saveState();
@@ -4413,6 +4537,7 @@ window.createBlankState = function (preserveSettings = {}) {
   function renderCommandResults(q) {
     const query = q.trim().toLowerCase();
     const items = [
+      { label: "✨ Take a two-minute tour (6 stops)", hint: "Guide", act: () => startTour(0) },
       { label: "+ Track spending", hint: "Action", act: () => openTrackModal() },
       { label: "+ 24h Impulse Pause", hint: "Action", act: () => openImpulseModal() },
       { label: "Toggle Night mode", hint: "Theme", act: () => { state.settings.nightMode = !state.settings.nightMode; saveState(); applyTheme(); renderView(); } },
@@ -4467,6 +4592,69 @@ window.createBlankState = function (preserveSettings = {}) {
     });
   }
 
+  /* -------------------- Interactive 6-Stop Guided Tour -------------------- */
+  const TOUR_STOPS = [
+    {
+      view: "today",
+      title: "1. Today — Your Safe-to-Spend Anchor",
+      body: "Start here each day. See one clear Safe to Spend number, park tempting buys in the 24-Hour Impulse Pause, and check upcoming bills."
+    },
+    {
+      view: "envelopes",
+      title: "2. Envelopes — Simple Monthly Jars",
+      body: "Give each category a monthly budget and use Quick Add to log a spend or income in 3 seconds—also includes Yearly review & Transaction log."
+    },
+    {
+      view: "calendar",
+      title: "3. Calendar — Bills & Paydays",
+      body: "Tap any date to add repeating paydays (green) or bills (pink). Paydays count right away; bills wait until they're due."
+    },
+    {
+      view: "home",
+      title: "4. Home — Visual Monthly Charts",
+      body: "See Budget vs. Actuals bars and your Spending Donut chart at a glance—no spreadsheet formulas needed."
+    },
+    {
+      view: "savings",
+      title: "5. Savings, Debt & Goals",
+      body: "Track sinking funds with automatic monthly pace estimates, prioritize debt payoff (Avalanche or Snowball), and tap Goal badges to update progress."
+    },
+    {
+      view: "settings",
+      title: "6. Settings & Quick Search (⌘K)",
+      body: "Pick from 5 pastel themes, toggle Night mode, press Ctrl+K / ⌘K to jump anywhere, or click Erase everything & start fresh when you're ready!"
+    }
+  ];
+
+  let tourIdx = 0;
+
+  function renderTourStep() {
+    const card = document.getElementById("tour-card");
+    const stop = TOUR_STOPS[tourIdx];
+    if (!card || !stop) return;
+    navigate(stop.view);
+    document.getElementById("tour-kicker").textContent = `Take a two-minute tour · Stop ${tourIdx + 1} of ${TOUR_STOPS.length}`;
+    document.getElementById("tour-title").textContent = stop.title;
+    document.getElementById("tour-body").textContent = stop.body;
+    document.getElementById("tour-dots").innerHTML = TOUR_STOPS.map(
+      (_, i) => `<span class="tour-dot ${i === tourIdx ? "active" : ""}"></span>`
+    ).join("");
+    document.getElementById("tour-prev").style.display = tourIdx === 0 ? "none" : "inline-flex";
+    document.getElementById("tour-next").textContent =
+      tourIdx === TOUR_STOPS.length - 1 ? "Finish tour ✓" : "Next stop →";
+    card.hidden = false;
+  }
+
+  function startTour(idx = 0) {
+    tourIdx = idx;
+    renderTourStep();
+  }
+
+  function closeTour() {
+    const card = document.getElementById("tour-card");
+    if (card) card.hidden = true;
+  }
+
   /* -------------------- Bootstrap -------------------- */
   document.querySelectorAll("#main-nav > .nav-item, .nav-group > .nav-item").forEach((btn) => {
     btn.addEventListener("click", () => {
@@ -4501,6 +4689,16 @@ window.createBlankState = function (preserveSettings = {}) {
   });
   document.getElementById("cmd-input").addEventListener("input", (e) => renderCommandResults(e.target.value));
 
+  document.getElementById("tour-open-btn")?.addEventListener("click", () => startTour(0));
+  document.getElementById("tour-close")?.addEventListener("click", closeTour);
+  document.getElementById("tour-prev")?.addEventListener("click", () => {
+    if (tourIdx > 0) { tourIdx--; renderTourStep(); }
+  });
+  document.getElementById("tour-next")?.addEventListener("click", () => {
+    if (tourIdx < TOUR_STOPS.length - 1) { tourIdx++; renderTourStep(); }
+    else closeTour();
+  });
+
   document.addEventListener("keydown", (e) => {
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
       e.preventDefault();
@@ -4508,6 +4706,7 @@ window.createBlankState = function (preserveSettings = {}) {
     } else if (e.key === "Escape") {
       closeCommandPalette();
       closeModal();
+      closeTour();
     }
   });
 
@@ -4517,10 +4716,5 @@ window.createBlankState = function (preserveSettings = {}) {
 })();
 
 </script>
-  <script>
-    if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
-      navigator.serviceWorker.register("./sw.js").catch(() => {});
-    }
-  </script>
-</body>
+  </body>
 </html>
