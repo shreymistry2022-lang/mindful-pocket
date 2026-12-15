@@ -11,47 +11,30 @@ window.MP_CONSTANTS = {
     "Jan", "Feb", "Mar", "Apr", "May", "Jun",
     "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"
   ],
-  CURRENCIES: [
-    { code: "USD", name: "US Dollar ($)" },
-    { code: "EUR", name: "Euro (€)" },
-    { code: "GBP", name: "British Pound (£)" },
-    { code: "JPY", name: "Japanese Yen (¥)" },
-    { code: "CAD", name: "Canadian Dollar (CA$)" },
-    { code: "AUD", name: "Australian Dollar (A$)" },
-    { code: "NZD", name: "New Zealand Dollar (NZ$)" },
-    { code: "CHF", name: "Swiss Franc (CHF)" },
-    { code: "CNY", name: "Chinese Yuan (¥)" },
-    { code: "HKD", name: "Hong Kong Dollar (HK$)" },
-    { code: "SGD", name: "Singapore Dollar (S$)" },
-    { code: "INR", name: "Indian Rupee (₹)" },
-    { code: "KRW", name: "South Korean Won (₩)" },
-    { code: "MXN", name: "Mexican Peso (MX$)" },
-    { code: "BRL", name: "Brazilian Real (R$)" },
-    { code: "ZAR", name: "South African Rand (R)" },
-    { code: "SEK", name: "Swedish Krona (kr)" },
-    { code: "NOK", name: "Norwegian Krone (kr)" },
-    { code: "DKK", name: "Danish Krone (kr)" },
-    { code: "PLN", name: "Polish Zloty (zł)" },
-    { code: "TRY", name: "Turkish Lira (₺)" },
-    { code: "AED", name: "UAE Dirham (AED)" },
-    { code: "SAR", name: "Saudi Riyal (SAR)" },
-    { code: "THB", name: "Thai Baht (฿)" },
-    { code: "IDR", name: "Indonesian Rupiah (Rp)" },
-    { code: "MYR", name: "Malaysian Ringgit (RM)" },
-    { code: "PHP", name: "Philippine Peso (₱)" },
-    { code: "VND", name: "Vietnamese Dong (₫)" },
-    { code: "ILS", name: "Israeli Shekel (₪)" },
-    { code: "EGP", name: "Egyptian Pound (E£)" },
-    { code: "NGN", name: "Nigerian Naira (₦)" },
-    { code: "ARS", name: "Argentine Peso (ARS)" },
-    { code: "CLP", name: "Chilean Peso (CLP)" },
-    { code: "COP", name: "Colombian Peso (COP)" },
-    { code: "CZK", name: "Czech Koruna (Kč)" },
-    { code: "HUF", name: "Hungarian Forint (Ft)" },
-    { code: "RON", name: "Romanian Leu (lei)" },
-    { code: "PKR", name: "Pakistani Rupee (Rs)" },
-    { code: "BDT", name: "Bangladeshi Taka (৳)" }
-  ],
+  CURRENCIES: (() => {
+    const fallback = [
+      { code: "USD", name: "USD — US Dollar" },
+      { code: "EUR", name: "EUR — Euro" },
+      { code: "GBP", name: "GBP — British Pound" },
+      { code: "CAD", name: "CAD — Canadian Dollar" },
+      { code: "AUD", name: "AUD — Australian Dollar" },
+      { code: "INR", name: "INR — Indian Rupee" },
+      { code: "JPY", name: "JPY — Japanese Yen" }
+    ];
+    try {
+      if (typeof Intl !== "undefined" && typeof Intl.supportedValuesOf === "function") {
+        const codes = Intl.supportedValuesOf("currency");
+        const dn = typeof Intl.DisplayNames === "function" ? new Intl.DisplayNames(["en"], { type: "currency" }) : null;
+        return codes.map((code) => ({
+          code,
+          name: `${code} — ${dn ? dn.of(code) : code}`
+        }));
+      }
+    } catch {
+      // ignore and use fallback
+    }
+    return fallback;
+  })(),
   COLORWAYS: {
     mint: {
       label: "Seafoam & Coral",

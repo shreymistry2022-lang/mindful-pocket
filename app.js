@@ -2399,9 +2399,17 @@
 
       <div class="card">
         <div class="card-head"><h3 class="section-title">Personalization</h3></div>
-        <div class="field" style="max-width:320px">
-          <label>Your name</label>
-          <input type="text" id="set-name" value="${esc(state.settings.name || "")}" />
+        <div class="grid-2" style="margin-bottom:0">
+          <div class="field">
+            <label>Your name</label>
+            <input type="text" id="set-name" value="${esc(state.settings.name || "")}" />
+          </div>
+          <div class="field">
+            <label>Your currency (${CURRENCIES.length} world currencies)</label>
+            <select id="set-currency">
+              ${CURRENCIES.map((c) => `<option value="${c.code}" ${state.settings.currency === c.code ? "selected" : ""}>${esc(c.name)}</option>`).join("")}
+            </select>
+          </div>
         </div>
         <div class="field">
           <label>Pastel colorway</label>
@@ -2452,6 +2460,11 @@
       state.settings.name = e.target.value;
       saveState();
       applyTheme();
+    });
+    root.querySelector("#set-currency").addEventListener("change", (e) => {
+      state.settings.currency = e.target.value;
+      saveState();
+      renderView();
     });
     root.querySelectorAll("[data-cw]").forEach((b) => {
       b.addEventListener("click", () => {
